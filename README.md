@@ -310,6 +310,33 @@ Both `report.md` and `report.html` are produced.
 
 ## Measured results
 
+**Run of 2026-11-11 (PD disaggregation scenario, cross-machine).** DeepSeek-V4.1-Flash (476 GB, MLA,
+KV 22.5 KB/token @FP8) served as Prefill/Decode disaggregation across machines:
+P = 8x RTX PRO 5000 72GB, D = 8x H200 NVL 144GB, KV over gigabit TCP (Mooncake). Artefacts:
+[`report.md`](data/results/crosspd-20261111/report.md) ·
+[`gradient CSV`](data/results/crosspd-20261111/ttft-gradient.csv) ·
+[`engine compatibility`](data/results/crosspd-20261111/engine-compat.md) ·
+[`12 h dual-side soak`](data/results/crosspd-20261111/soak-h200-status.json).
+
+| Context | Input tokens | TTFT | Implied KV rate |
+|---:|---:|---:|---:|
+| 16K | 16,225 | 3.0 s | 122 MB/s |
+| 32K | 32,604 | 12.6 s | 58 MB/s |
+| 64K | 65,373 | 16.3 s | 90 MB/s |
+| 128K | 130,914 | 25.7 s | 115 MB/s |
+
+What this run says:
+
+- **TTFT is the KV transfer, not compute.** >=95% of the 25.7 s TTFT at 128K is moving 2.95 GB of
+  KV over gigabit; prefill compute on 8 cards is ~1.3 s.
+- **Interference is quantified.** 3 concurrent 128K prefills degrade short-request TTFT 18.2x
+  (0.04 -> 0.79 s) on a shared instance - the case for disaggregation.
+- **KV size is model-structural.** MLA packs KV to 22.5 KB/token; a GQA model at ~260 KB/token
+  needs ~960 Gbps - model architecture decides the network bill.
+- **Engine compatibility is the gating risk.** vLLM 0.32.0's three KV connectors all fail on this
+  model (silent corruption / init crash / hang); SGLang + Mooncake passes. See engine-compat.md.
+
+
 **Run of 2026-11-03 (current code).** Real hardware, real model: an 8 GiB RTX 4060 Laptop running
 Ollama `qwen2.5:7b` Q4_K_M, 256 output tokens, 16 requests per level. Artefacts:
 [`report.md`](data/results/rerun-20261103/report.md) ·

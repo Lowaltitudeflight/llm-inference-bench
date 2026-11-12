@@ -1,0 +1,18 @@
+{
+  "state": "completed",
+  "role": "pro",
+  "started_utc": "2026-11-11T07:56:12.139096+00:00",
+  "scheduled_end_utc": "2026-11-11T19:56:12.139096+00:00",
+  "scheduled_end_shanghai": "2026-11-12T03:56:12.139096+08:00",
+  "elapsed_hours": 12.0,
+  "counts": {
+    "samples": 720,
+    "health_failures": 0,
+    "gpu_failures": 0,
+    "load_failures": 0,
+    "loads": 0,
+    "restart_changes": 0
+  },
+  "updated_utc": "2026-11-11T19:56:12.164832+00:00",
+  "passed": true
+}

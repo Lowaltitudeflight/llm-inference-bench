@@ -1,0 +1,5 @@
+context,input_tokens,ttft_s,implied_kv_rate_mb_s,kv_volume_mb
+16K,16225,2.998,122,365
+32K,32604,12.606,58,734
+64K,65373,16.314,90,1470
+128K,130914,25.714,115,2950
